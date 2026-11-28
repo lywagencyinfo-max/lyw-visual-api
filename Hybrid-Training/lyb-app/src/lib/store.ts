@@ -1,15 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { kv } from "./kv";
 import type { Profile } from "./program/types";
 
-const PROFILE_KEY = "lyb.profile";
-const DONE_KEY = "lyb.done";
-const RESULTS_KEY = "lyb.results";
+export const PROFILE_KEY = "lyb.profile";
+export const DONE_KEY = "lyb.done";
+export const RESULTS_KEY = "lyb.results";
 
 function read<T>(key: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = kv.get(key);
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
@@ -17,11 +18,7 @@ function read<T>(key: string, fallback: T): T {
 }
 
 function write(key: string, value: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // stockage indisponible (navigation privée) : l'app reste utilisable sans persistance
-  }
+  kv.set(key, JSON.stringify(value));
 }
 
 export function saveProfile(profile: Profile) {
@@ -29,9 +26,7 @@ export function saveProfile(profile: Profile) {
 }
 
 export function clearProfile() {
-  try {
-    localStorage.removeItem(PROFILE_KEY);
-  } catch {}
+  kv.remove(PROFILE_KEY);
 }
 
 function readProfile(): Profile | null {
@@ -41,7 +36,7 @@ function readProfile(): Profile | null {
   return { ...p, plan: p.plan === "found" ? "build" : p.plan } as Profile;
 }
 
-/** Profil + séances terminées, persistés localement. `ready` passe à true après hydratation. */
+/** Profil + séances terminées, persistés via `kv` (navigateur, plus sauvegarde en ligne si branchée). `ready` passe à true après hydratation. */
 export function useAthlete() {
   const [ready, setReady] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);

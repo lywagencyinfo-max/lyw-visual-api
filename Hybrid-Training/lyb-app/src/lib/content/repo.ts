@@ -1,6 +1,7 @@
 "use client";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { kv } from "../kv";
 import type { CustomWod, Exercise } from "./types";
 
 /**
@@ -25,21 +26,20 @@ export const newId = () =>
 
 // ---------- Mode démo (navigateur) ----------
 
-const KEYS = { exercises: "lyb.content.exercises", wods: "lyb.content.wods" };
+export const CONTENT_KEYS = { exercises: "lyb.content.exercises", wods: "lyb.content.wods" };
+const KEYS = CONTENT_KEYS;
 
 function readList<T>(key: string): T[] {
   try {
-    return JSON.parse(localStorage.getItem(key) ?? "[]") as T[];
+    return JSON.parse(kv.get(key) ?? "[]") as T[];
   } catch {
     return [];
   }
 }
 
 function writeList(key: string, list: unknown[]) {
-  try {
-    localStorage.setItem(key, JSON.stringify(list));
-  } catch {
-    throw new Error("Stockage du navigateur plein : utilise des images plus légères ou un lien vidéo.");
+  if (!kv.set(key, JSON.stringify(list))) {
+    throw new Error("Stockage du navigateur plein ou indisponible : utilise des images plus légères ou un lien vidéo.");
   }
 }
 
