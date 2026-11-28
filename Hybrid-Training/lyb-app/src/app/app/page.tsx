@@ -112,6 +112,7 @@ export default function Dashboard() {
           <span className="font-bold text-ink">{lastResult[1]}</span>
         </p>
       )}
+      {profile.name && <p className="no-print mt-6 text-2xl font-black">Salut {profile.name}</p>}
       {notStarted && (
         <p className="no-print mt-6 rounded-xl border border-jaune/40 bg-jaune/10 p-3 text-sm text-jaune">
           Ton programme démarre le {fmtDay(parseISODate(profile.startDate))}. Voici un aperçu de ta première semaine.

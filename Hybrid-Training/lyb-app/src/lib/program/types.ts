@@ -19,6 +19,8 @@ export type SessionKind =
   | "race-activation"; // Rappel d'activation la veille de la course (Race Prep)
 
 export interface Profile {
+  /** Prénom affiché dans l'application */
+  name?: string;
   plan: PlanId;
   level: Level;
   sex: Sex;

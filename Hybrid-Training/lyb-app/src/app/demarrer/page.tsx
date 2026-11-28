@@ -37,6 +37,7 @@ function Onboarding() {
   const initialPlan = (PLANS.find((p) => p.id === params.get("plan"))?.id ?? "build") as PlanId;
 
   const [plan, setPlanState] = useState<PlanId>(initialPlan);
+  const [name, setName] = useState("");
   const [level, setLevel] = useState<Level>("intermediaire");
   const [sex, setSex] = useState<Sex>("femme");
   const [division, setDivision] = useState<Division>("open");
@@ -71,7 +72,7 @@ function Onboarding() {
     const monday = mondayOf(new Date());
     if (start === "next") monday.setDate(monday.getDate() + 7);
     const startDate = isRace ? raceStartDate(raceDate, new Date()) : toISODate(monday);
-    saveProfile({ plan, level, sex, division, days, equipment, startDate, billing: current.yearly ? billing : "monthly", ...(isRace && { raceDate }) });
+    saveProfile({ ...(name.trim() && { name: name.trim() }), plan, level, sex, division, days, equipment, startDate, billing: current.yearly ? billing : "monthly", ...(isRace && { raceDate }) });
     router.push("/app");
   };
 
@@ -80,6 +81,21 @@ function Onboarding() {
       <Logo />
       <h1 className="mt-10 text-3xl font-black">Crée ton programme</h1>
       <p className="mt-2 text-ink-soft">2 minutes pour adapter les séances à ton niveau et ton planning.</p>
+
+      <section className="mt-10">
+        <label htmlFor="onb-name" className="mb-3 block font-bold">
+          Ton prénom
+        </label>
+        <input
+          id="onb-name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          autoComplete="given-name"
+          maxLength={40}
+          placeholder="Ouani"
+          className="w-full rounded-xl border border-line bg-bg-soft px-4 py-3 text-ink placeholder:text-ink-dim focus:border-mint focus:outline-none"
+        />
+      </section>
 
       <section className="mt-10">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">

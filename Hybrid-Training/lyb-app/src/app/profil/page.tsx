@@ -35,6 +35,7 @@ function Toggle({ active, onClick, children }: { active: boolean; onClick: () =>
 
 function Editor({ initial }: { initial: Profile }) {
   const router = useRouter();
+  const [name, setName] = useState(initial.name ?? "");
   const [level, setLevel] = useState<Level>(initial.level);
   const [sex, setSex] = useState<Sex>(initial.sex);
   const [division, setDivision] = useState<Division>(initial.division);
@@ -51,12 +52,26 @@ function Editor({ initial }: { initial: Profile }) {
     });
 
   const save = () => {
-    saveProfile({ ...initial, level, sex, division, days, equipment, avoid });
+    saveProfile({ ...initial, name: name.trim() || undefined, level, sex, division, days, equipment, avoid });
     router.push("/app");
   };
 
   return (
     <>
+      <section className="mt-8">
+        <label htmlFor="profil-name" className="mb-3 block text-lg font-black">
+          Mon prénom
+        </label>
+        <input
+          id="profil-name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          autoComplete="given-name"
+          maxLength={40}
+          className="w-full rounded-xl border border-line bg-bg-soft px-4 py-3 text-ink focus:border-mint focus:outline-none"
+        />
+      </section>
+
       <section className="mt-8 rounded-2xl border border-line bg-bg-soft p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
