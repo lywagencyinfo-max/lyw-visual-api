@@ -21,6 +21,8 @@ export type SessionKind =
 export interface Profile {
   /** Prénom affiché dans l'application */
   name?: string;
+  /** Compte de la gérante : accès complet, sans essai ni paiement */
+  admin?: boolean;
   plan: PlanId;
   level: Level;
   sex: Sex;

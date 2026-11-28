@@ -231,7 +231,7 @@ function build(kind: SessionKind, profile: Profile, w: WeekMeta & { cycle: numbe
       };
     }
     case "simulation": {
-      const rehearsal = profile.plan === "race" && w.week === REHEARSAL_WEEK && w.cycle === raceCycle(profile);
+      const rehearsal = profile.plan === "race" && !!profile.raceDate && w.week === REHEARSAL_WEEK && w.cycle === raceCycle(profile);
       const cfg = {
         debutant: { run: 500, fraction: 0.5, label: "Demi-Hyrox" },
         intermediaire: { run: 1000, fraction: 0.75, label: "Hyrox à 75 %" },
@@ -342,7 +342,8 @@ export function generateSession(profile: Profile, absWeek: number, slot: number,
   const slots = PLAN_SLOTS[profile.plan];
   const w = weekMeta(absWeek);
   let kind = slots[slot];
-  if (profile.plan === "race" && w.cycle === raceCycle(profile)) {
+  // Race Prep sans date de course (admin) : cycle classique, simulation en S12
+  if (profile.plan === "race" && profile.raceDate && w.cycle === raceCycle(profile)) {
     if (w.week === REHEARSAL_WEEK && slot === slots.length - 1) kind = "simulation";
     if (w.week === CYCLE_LENGTH && slot === slots.length - 1) kind = "race-activation";
   } else if (w.week === CYCLE_LENGTH && slot === slots.length - 1) kind = "simulation";

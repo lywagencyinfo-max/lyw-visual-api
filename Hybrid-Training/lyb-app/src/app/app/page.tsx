@@ -93,6 +93,11 @@ export default function Dashboard() {
         <Logo />
         <div className="flex items-center gap-2">
           {raceIn !== null && raceIn >= 0 && <Pill tone="rose">{raceIn === 0 ? "Jour J" : `J-${raceIn}`}</Pill>}
+          {profile.admin && (
+            <Link href="/admin" className="rounded-full bg-jaune/15 px-2.5 py-0.5 text-xs font-semibold text-jaune hover:bg-jaune/25">
+              Admin
+            </Link>
+          )}
           <Pill tone="mint">{plan.name} · {plan.perWeek}/sem.</Pill>
           <Link href="/profil" aria-label="Mon profil" className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm text-ink-soft hover:bg-card">
             <UserRound className="h-5 w-5" /> <span className="hidden sm:inline">Profil</span>

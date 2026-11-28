@@ -29,7 +29,7 @@ export function clearProfile() {
   kv.remove(PROFILE_KEY);
 }
 
-function readProfile(): Profile | null {
+export function readProfile(): Profile | null {
   const p = read<(Omit<Profile, "plan"> & { plan: string }) | null>(PROFILE_KEY, null);
   if (!p) return null;
   // La formule « Found » a été renommée « Build »

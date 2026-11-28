@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
 import { EquipmentPicker } from "@/components/EquipmentPicker";
@@ -11,7 +11,7 @@ import { Logo } from "@/components/ui";
 import { PLANS, TRIAL_DAYS, priceFor } from "@/lib/plans";
 import { DAY_LABELS, DAY_NAMES, DEFAULT_DAYS, daysUntil, mondayOf, parseISODate, raceStartDate, toISODate } from "@/lib/program/schedule";
 import type { Billing, Division, Level, PlanId, Sex } from "@/lib/program/types";
-import { saveProfile } from "@/lib/store";
+import { readProfile, saveProfile } from "@/lib/store";
 
 const LEVELS: { id: Level; label: string; text: string }[] = [
   { id: "debutant", label: "Débutant", text: "Moins d'un an de pratique, ou reprise. Variantes simplifiées." },
@@ -46,12 +46,20 @@ function Onboarding() {
   const [billing, setBilling] = useState<Billing>(params.get("billing") === "yearly" ? "yearly" : "monthly");
   const [raceDate, setRaceDate] = useState("");
   const [equipment, setEquipment] = useState<Equip[]>(ALL_EQUIPMENT);
+  // L'admin garde son statut (et son prénom) quand elle change de formule : pas d'essai ni de paiement
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    const existing = readProfile();
+    if (existing?.admin) setAdmin(true);
+    if (existing?.name) setName(existing.name);
+  }, []);
 
   const current = PLANS.find((p) => p.id === plan)!;
   const perWeek = current.perWeek;
   const isRace = plan === "race";
   const raceIn = raceDate ? daysUntil(raceDate, new Date()) : null;
-  const raceValid = !isRace || (raceIn !== null && raceIn >= 7);
+  // La date de course est facultative pour l'admin (5 séances en cycle classique)
+  const raceValid = !isRace || (raceIn !== null ? raceIn >= 7 : admin);
 
   const setPlan = (id: PlanId) => {
     setPlanState(id);
@@ -71,8 +79,8 @@ function Onboarding() {
   const submit = () => {
     const monday = mondayOf(new Date());
     if (start === "next") monday.setDate(monday.getDate() + 7);
-    const startDate = isRace ? raceStartDate(raceDate, new Date()) : toISODate(monday);
-    saveProfile({ ...(name.trim() && { name: name.trim() }), plan, level, sex, division, days, equipment, startDate, billing: current.yearly ? billing : "monthly", ...(isRace && { raceDate }) });
+    const startDate = isRace && raceDate ? raceStartDate(raceDate, new Date()) : toISODate(monday);
+    saveProfile({ ...(name.trim() && { name: name.trim() }), ...(admin && { admin: true }), plan, level, sex, division, days, equipment, startDate, billing: current.yearly ? billing : "monthly", ...(isRace && raceDate && { raceDate }) });
     router.push("/app");
   };
 
@@ -100,14 +108,14 @@ function Onboarding() {
       <section className="mt-10">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-bold">1. Ta formule</h2>
-          <BillingToggle billing={billing} onChange={setBilling} />
+          {!admin && <BillingToggle billing={billing} onChange={setBilling} />}
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {PLANS.map((p) => (
             <Choice key={p.id} active={plan === p.id} onClick={() => setPlan(p.id)}>
               <p className="font-black">{p.name}</p>
               <p className="text-sm text-ink-soft">{p.perWeek} séances / sem.</p>
-              <p className="mt-1 text-sm font-semibold text-mint">{priceFor(p, billing).main} {priceFor(p, billing).period}</p>
+              <p className="mt-1 text-sm font-semibold text-mint">{admin ? "Inclus (admin)" : `${priceFor(p, billing).main} ${priceFor(p, billing).period}`}</p>
             </Choice>
           ))}
         </div>
@@ -167,6 +175,7 @@ function Onboarding() {
             <h2 className="mb-1 font-bold">6. Date de ta course</h2>
             <p className="mb-3 text-sm text-ink-dim">
               Le programme est calé pour que la course tombe en semaine 12 : répétition générale 2 semaines avant, affûtage la dernière semaine.
+              {admin && " Facultatif pour toi : sans date, tu as 5 séances par semaine sur le cycle classique."}
             </p>
             <input
               type="date"
@@ -201,12 +210,18 @@ function Onboarding() {
         onClick={submit}
         className="mt-10 w-full rounded-xl bg-mint px-5 py-4 text-lg font-black text-bg disabled:opacity-40"
       >
-        Commencer mes {TRIAL_DAYS} jours gratuits
+        {admin ? "Enregistrer mon programme" : `Commencer mes ${TRIAL_DAYS} jours gratuits`}
       </button>
-      <p className="mt-3 text-center text-sm text-ink-soft">
-        Puis {priceFor(current, current.yearly ? billing : "monthly").main} {priceFor(current, current.yearly ? billing : "monthly").period}{" · "}annulable à tout moment pendant l&apos;essai.
-      </p>
-      <p className="mt-1 text-center text-xs text-ink-dim">Démo : le paiement n&apos;est pas encore branché, aucun prélèvement n&apos;est effectué.</p>
+      {admin ? (
+        <p className="mt-3 text-center text-sm text-ink-soft">Compte admin : accès complet à toutes les formules, sans essai ni paiement.</p>
+      ) : (
+        <>
+          <p className="mt-3 text-center text-sm text-ink-soft">
+            Puis {priceFor(current, current.yearly ? billing : "monthly").main} {priceFor(current, current.yearly ? billing : "monthly").period}{" · "}annulable à tout moment pendant l&apos;essai.
+          </p>
+          <p className="mt-1 text-center text-xs text-ink-dim">Démo : le paiement n&apos;est pas encore branché, aucun prélèvement n&apos;est effectué.</p>
+        </>
+      )}
     </main>
   );
 }
