@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { kv } from "./kv";
 import type { Profile } from "./program/types";
 
+const PLAN_IDS: string[] = ["start", "build", "pro", "race"];
+
 export const PROFILE_KEY = "lyb.profile";
 export const DONE_KEY = "lyb.done";
 export const RESULTS_KEY = "lyb.results";
@@ -31,9 +33,12 @@ export function clearProfile() {
 
 export function readProfile(): Profile | null {
   const p = read<(Omit<Profile, "plan"> & { plan: string }) | null>(PROFILE_KEY, null);
-  if (!p) return null;
+  if (!p || typeof p !== "object") return null;
   // La formule « Found » a été renommée « Build »
-  return { ...p, plan: p.plan === "found" ? "build" : p.plan } as Profile;
+  const plan = p.plan === "found" ? "build" : p.plan;
+  // Un profil illisible (formule inconnue, date absente) est ignoré plutôt que de bloquer l'affichage
+  if (!PLAN_IDS.includes(plan) || !Array.isArray(p.days) || !/^\d{4}-\d{2}-\d{2}$/.test(String(p.startDate))) return null;
+  return { ...p, plan } as Profile;
 }
 
 /** Profil + séances terminées, persistés via `kv` (navigateur, plus sauvegarde en ligne si branchée). `ready` passe à true après hydratation. */

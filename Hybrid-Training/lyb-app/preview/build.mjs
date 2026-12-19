@@ -13,6 +13,8 @@ const result = await build({
   bundle: true,
   minify: true,
   format: "iife",
+  // Anciennes versions de Safari / iPhone : syntaxe récente réécrite
+  target: ["es2019", "safari13"],
   jsx: "automatic",
   write: false,
   loader: { ".css": "empty" },
@@ -33,7 +35,11 @@ const cssDir = join(app, ".next/static/chunks");
 const cssFile = readdirSync(cssDir).find((f) => f.endsWith(".css"));
 if (!cssFile) throw new Error("CSS introuvable : lance d'abord `npm run build`.");
 const css = readFileSync(join(cssDir, cssFile), "utf8");
-const js = result.outputFiles[0].text.replaceAll("</script", "<\\/script");
+// Caractères de contrôle invisibles (venus de bibliothèques) écrits en clair : ils sont toujours
+// dans des chaînes, où \uXXXX est équivalent, et certaines visionneuses les altèrent
+const js = result.outputFiles[0].text
+  .replaceAll("</script", "<\\/script")
+  .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
 
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(
