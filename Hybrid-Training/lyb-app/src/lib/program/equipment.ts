@@ -212,7 +212,8 @@ const RULES: Rule[] = [
   { match: /Scapular pull-ups/, needs: ["pullup"], subs: [{ needs: [], name: "Pompes scapulaires" }] },
   { match: /Dead hang actif/, needs: ["pullup"], subs: [{ needs: [], name: "Superman hold" }] },
   { match: /Suspension passive à la barre/, needs: ["pullup"], subs: [{ needs: [], name: "Étirement dorsaux au sol (prière)" }] },
-  { match: /Strict pull-ups \/ ring rows/, needs: ["pullup", "rings"], subs: [{ needs: [], name: "Rowing inversé sous une table" }] },
+  // Échauffement « tractions / ring rows » : sans barre, on garde les anneaux s'ils sont cochés
+  { match: /Strict pull-ups \/ ring rows/, needs: ["pullup"], subs: [{ needs: ["rings"], name: "Ring rows" }, { needs: [], name: "Rowing inversé sous une table" }] },
   {
     match: /Weighted pull-ups|Chest-to-bar pull-ups|Jumping pull-ups|Strict pull-ups|Tractions élastique|Pull-ups/,
     needs: ["pullup"],
